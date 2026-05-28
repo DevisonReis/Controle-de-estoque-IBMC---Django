@@ -40,9 +40,26 @@ class Congregacao(models.Model):
 
 class MontagemCesta(models.Model):
     quantidade_cestas = models.PositiveIntegerField()
-    itens_por_cesta = models.PositiveIntegerField()
     usuario = models.CharField(max_length=100)
     data = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'Montagem {self.id}'
+
+
+class ItemMontagem(models.Model):
+    montagem = models.ForeignKey(
+        MontagemCesta,
+        on_delete=models.CASCADE,
+        related_name='itens'
+    )
+
+    produto = models.ForeignKey(Produto, on_delete=models.CASCADE)
+
+    quantidade = models.PositiveIntegerField(default=1)
+
+    def __str__(self):
+        return self.produto.nome
 
 
 class Distribuicao(models.Model):

@@ -1,0 +1,89 @@
+{% extends 'estoque/base.html' %} {% block content %}
+
+<h1 class="text-3xl font-bold mb-8">Cestas Montadas</h1>
+
+<div class="space-y-6">
+  {% for ano, meses in estrutura.items %}
+
+  <div class="bg-white rounded-2xl shadow overflow-hidden">
+    <button
+      onclick="toggleAccordion('ano-{{ ano }}')"
+      class="w-full bg-blue-700 text-white p-5 flex justify-between items-center"
+    >
+      <span class="text-2xl font-bold"> {{ ano }} </span>
+
+      <span>▼</span>
+    </button>
+
+    <div id="ano-{{ ano }}" class="hidden p-5 bg-gray-50">
+      <div class="space-y-4">
+        {% for mes, montagens in meses.items %}
+
+        <div class="bg-white rounded-xl border overflow-hidden">
+          <button
+            onclick="toggleAccordion('mes-{{ ano }}-{{ forloop.counter }}')"
+            class="w-full p-4 bg-gray-100 flex justify-between items-center"
+          >
+            <span class="font-bold text-lg"> {{ mes }} </span>
+
+            <span>▼</span>
+          </button>
+
+          <div id="mes-{{ ano }}-{{ forloop.counter }}" class="hidden p-5">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              {% for montagem in montagens %}
+
+              <div class="border rounded-2xl p-5 shadow-sm">
+                <div class="flex justify-between mb-4">
+                  <div>
+                    <h3 class="text-xl font-bold">
+                      {{ montagem.quantidade_cestas }} Cestas
+                    </h3>
+
+                    <p class="text-sm text-gray-500">{{ montagem.data }}</p>
+                  </div>
+
+                  <div
+                    class="bg-blue-100 w-14 h-14 rounded-xl flex items-center justify-center"
+                  >
+                    📦
+                  </div>
+                </div>
+
+                <div class="space-y-3">
+                  <h4 class="font-semibold text-gray-700">Itens:</h4>
+
+                  {% for item in montagem.itens.all %}
+
+                  <div class="flex justify-between bg-gray-100 p-3 rounded-lg">
+                    <span> {{ item.produto.nome }} </span>
+
+                    <span class="font-bold"> {{ item.quantidade }} </span>
+                  </div>
+
+                  {% endfor %}
+                </div>
+              </div>
+
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  {% endfor %}
+</div>
+
+<script>
+  function toggleAccordion(id) {
+    const el = document.getElementById(id);
+
+    el.classList.toggle("hidden");
+  }
+</script>
+
+{% endblock %}

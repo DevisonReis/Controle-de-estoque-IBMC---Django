@@ -4,9 +4,11 @@ from django.contrib import messages
 from django.db.models import Sum
 from django.http import HttpResponse
 
-from .models import Produto, Congregacao, Distribuicao, MontagemCesta
+from .models import Produto, Congregacao, Distribuicao, MontagemCesta, ItemMontagem
 from .forms import ProdutoForm, CongregacaoForm
 from .utils import gerar_excel, gerar_pdf
+
+from collections import defaultdict
 
 
 @login_required
@@ -83,42 +85,59 @@ def congregacoes(request):
 
 @login_required
 def montar_cestas(request):
+    produtos = Produto.objects.all()
+
     if request.method == 'POST':
         qtd_cestas = int(request.POST['qtd_cestas'])
-        itens = int(request.POST['itens'])
 
-        total = qtd_cestas * itens
+        produtos_ids = request.POST.getlist('produtos')
 
-        estoque_total = Produto.objects.aggregate(Sum('quantidade'))['quantidade__sum'] or 0
+        produtos_selecionados = Produto.objects.filter(
+            id__in=produtos_ids
+        )
 
-        if total > estoque_total:
-            messages.error(request, 'Estoque insuficiente!')
+        if not produtos_selecionados.exists():
+            messages.error(
+                request,
+                'Selecione ao menos um produto!'
+            )
             return redirect('montar_cestas')
 
-        restante = total
+        for produto in produtos_selecionados:
 
-        produtos = Produto.objects.all()
+            if produto.quantidade < qtd_cestas:
+                messages.error(
+                    request,
+                    f'Estoque insuficiente para {produto.nome}'
+                )
+                return redirect('montar_cestas')
 
-        for produto in produtos:
-            if restante <= 0:
-                break
-
-            retirar = min(produto.quantidade, restante)
-
-            produto.quantidade -= retirar
-            produto.save()
-
-            restante -= retirar
-
-        MontagemCesta.objects.create(
+        montagem = MontagemCesta.objects.create(
             quantidade_cestas=qtd_cestas,
-            itens_por_cesta=itens,
             usuario=request.user.username
         )
 
-        messages.success(request, 'Cestas montadas com sucesso!')
+        for produto in produtos_selecionados:
 
-    return render(request, 'estoque/montar_cestas.html')
+            produto.quantidade -= qtd_cestas
+            produto.save()
+
+            ItemMontagem.objects.create(
+                montagem=montagem,
+                produto=produto,
+                quantidade=qtd_cestas
+            )
+
+        messages.success(
+            request,
+            'Cestas montadas com sucesso!'
+        )
+
+        return redirect('cestas_montadas')
+
+    return render(request, 'estoque/montar_cestas.html', {
+        'produtos': produtos
+    })
 
 @login_required
 def distribuir(request):
@@ -138,6 +157,34 @@ def distribuir(request):
     return render(request, 'estoque/distribuir.html', {
         'congregacoes': congregacoes
     })
+
+@login_required
+def cestas_montadas(request):
+
+    montagens = (
+        MontagemCesta.objects
+        .prefetch_related('itens__produto')
+        .order_by('-data')
+    )
+
+    estrutura = defaultdict(
+        lambda: defaultdict(list)
+    )
+
+    for montagem in montagens:
+
+        ano = montagem.data.year
+        mes = montagem.data.strftime('%B')
+
+        estrutura[ano][mes].append(montagem)
+
+    return render(
+        request,
+        'estoque/cestas_montadas.html',
+        {
+            'estrutura': dict(estrutura)
+        }
+    )
 
 @login_required
 def exportar_excel(request):

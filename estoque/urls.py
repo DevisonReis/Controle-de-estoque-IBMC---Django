@@ -12,6 +12,7 @@ urlpatterns = [
 
     path('montar-cestas/', views.montar_cestas, name='montar_cestas'),
     path('distribuir/', views.distribuir, name='distribuir'),
+    path('cestas-montadas/', views.cestas_montadas, name='cestas_montadas'),
     path('excel/', views.exportar_excel, name='excel'),
     path('pdf/', views.exportar_pdf, name='pdf'),
 ]
