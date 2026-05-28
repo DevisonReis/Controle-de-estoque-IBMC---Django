@@ -1,0 +1,47 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Controle de Cestas</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body class="bg-gray-100">
+    <div class="flex min-h-screen">
+      <aside class="w-64 bg-blue-900 text-white p-5">
+        <h1 class="text-2xl font-bold mb-8">Cestas</h1>
+
+        <nav class="space-y-3">
+          <a href="/" class="block hover:bg-blue-700 p-2 rounded">Dashboard</a>
+          <a href="/produto/novo/" class="block hover:bg-blue-700 p-2 rounded"
+            >Produtos</a
+          >
+          <a href="/montar-cestas/" class="block hover:bg-blue-700 p-2 rounded"
+            >Montar Cestas</a
+          >
+          <a href="/distribuir/" class="block hover:bg-blue-700 p-2 rounded"
+            >Distribuição</a
+          >
+          <a href="/congregacoes/" class="block hover:bg-blue-700 p-2 rounded"
+            >Congregações</a
+          >
+          <a href="/excel/" class="block hover:bg-blue-700 p-2 rounded"
+            >Excel</a
+          >
+          <a href="/pdf/" class="block hover:bg-blue-700 p-2 rounded">PDF</a>
+          <a href="/logout/" class="block hover:bg-red-600 p-2 rounded">Sair</a>
+        </nav>
+      </aside>
+
+      <main class="flex-1 p-8">
+        {% if messages %} {% for message in messages %}
+        <div class="bg-green-500 text-white p-3 rounded mb-4">
+          {{ message }}
+        </div>
+        {% endfor %} {% endif %} {% block content %}{% endblock %}
+      </main>
+    </div>
+  </body>
+</html>

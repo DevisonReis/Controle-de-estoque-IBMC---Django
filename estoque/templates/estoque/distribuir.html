@@ -1,0 +1,40 @@
+{% extends 'estoque/base.html' %} {% block content %}
+
+<h1 class="text-3xl font-bold mb-6">Distribuir Cestas</h1>
+
+<div class="bg-white rounded-xl shadow p-6 max-w-2xl">
+  <form method="post">
+    {% csrf_token %}
+
+    <label>Quantidade</label>
+    <input
+      type="number"
+      name="quantidade"
+      class="w-full border p-2 rounded mb-4"
+    />
+
+    <label>Responsável</label>
+    <input
+      type="text"
+      name="responsavel"
+      class="w-full border p-2 rounded mb-4"
+    />
+
+    <label>Congregação</label>
+    <select name="congregacao" class="w-full border p-2 rounded mb-4">
+      {% for c in congregacoes %}
+      <option value="{{ c.id }}">{{ c.nome }}</option>
+      {% endfor %}
+    </select>
+
+    <label>Observações</label>
+    <textarea
+      name="observacoes"
+      class="w-full border p-2 rounded mb-4"
+    ></textarea>
+
+    <button class="bg-blue-600 text-white px-5 py-2 rounded">Distribuir</button>
+  </form>
+</div>
+
+{% endblock %}

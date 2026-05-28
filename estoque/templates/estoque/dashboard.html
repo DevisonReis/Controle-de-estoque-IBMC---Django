@@ -1,0 +1,103 @@
+{% extends 'estoque/base.html' %} {% block content %}
+
+<h1 class="text-3xl font-bold mb-6">Dashboard</h1>
+
+<div class="grid grid-cols-4 gap-4 mb-8">
+  <div class="bg-white rounded-xl shadow p-5">
+    <h2 class="text-gray-500">Produtos</h2>
+    <p class="text-3xl font-bold">{{ total_produtos }}</p>
+  </div>
+
+  <div class="bg-white rounded-xl shadow p-5">
+    <h2 class="text-gray-500">Itens em Estoque</h2>
+    <p class="text-3xl font-bold">{{ total_itens }}</p>
+  </div>
+
+  <div class="bg-white rounded-xl shadow p-5">
+    <h2 class="text-gray-500">Distribuições</h2>
+    <p class="text-3xl font-bold">{{ total_distribuicoes }}</p>
+  </div>
+
+  <div class="bg-white rounded-xl shadow p-5">
+    <h2 class="text-gray-500">Montagens</h2>
+    <p class="text-3xl font-bold">{{ total_montagens }}</p>
+  </div>
+</div>
+
+{% if estoque_baixo %}
+<div class="bg-red-500 text-white p-4 rounded mb-6">
+  <strong>Alerta de estoque baixo!</strong>
+</div>
+{% endif %}
+
+<div class="bg-white rounded-xl shadow p-6 mb-8">
+  <canvas id="grafico"></canvas>
+</div>
+
+<div class="bg-white rounded-xl shadow overflow-hidden">
+  <table class="w-full">
+    <thead class="bg-gray-200">
+      <tr>
+        <th class="p-3 text-left">Produto</th>
+        <th class="p-3 text-left">Quantidade</th>
+        <th class="p-3 text-left">Validade</th>
+        <th class="p-3 text-left">Ações</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for p in produtos %}
+      <tr class="border-b">
+        <td class="p-3">{{ p.nome }}</td>
+        <td class="p-3">{{ p.quantidade }}</td>
+
+        <td class="p-3">
+          <span class="px-3 py-1 rounded {{ p.status_validade }}">
+            {{ p.data_validade }}
+          </span>
+        </td>
+
+        <td class="p-3 space-x-2">
+          <a
+            href="/produto/{{ p.id }}/editar/"
+            class="bg-yellow-400 px-3 py-1 rounded"
+            >Editar</a
+          >
+          <a
+            href="/produto/{{ p.id }}/excluir/"
+            class="bg-red-500 text-white px-3 py-1 rounded"
+            >Excluir</a
+          >
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+  const ctx = document.getElementById('grafico');
+
+  new Chart(ctx, {
+      type: 'bar',
+      data: {
+          labels: [
+              {% for p in produtos %}
+                  '{{ p.nome }}',
+              {% endfor %}
+          ],
+
+          datasets: [{
+              label: 'Quantidade em Estoque',
+              data: [
+                  {% for p in produtos %}
+                      {{ p.quantidade }},
+                  {% endfor %}
+              ],
+              borderWidth: 1
+          }]
+      }
+  });
+</script>
+
+{% endblock %}

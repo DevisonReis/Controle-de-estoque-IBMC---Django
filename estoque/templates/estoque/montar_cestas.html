@@ -1,0 +1,23 @@
+{% extends 'estoque/base.html' %} {% block content %}
+
+<h1 class="text-3xl font-bold mb-6">Montar Cestas</h1>
+
+<div class="bg-white rounded-xl shadow p-6 max-w-xl">
+  <form method="post">
+    {% csrf_token %}
+
+    <label>Quantidade de Cestas</label>
+    <input
+      type="number"
+      name="qtd_cestas"
+      class="w-full border p-2 rounded mb-4"
+    />
+
+    <label>Itens por Cesta</label>
+    <input type="number" name="itens" class="w-full border p-2 rounded mb-4" />
+
+    <button class="bg-green-600 text-white px-5 py-2 rounded">Montar</button>
+  </form>
+</div>
+
+{% endblock %}
